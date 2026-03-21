@@ -74,6 +74,8 @@ ios/
 # Temporary files
 *.tmp
 *.temp
+*.timestamp-*.mjs
+*.log
 
 # Cache directories
 .cache/
@@ -96,3 +98,11 @@ ios/
 
 # Capacitor
 .capacitor/
+
+# Local tool/session state
+.local/
+
+# Large temporary exports in attached assets
+attached_assets/*.zip
+attached_assets/image_*.png
+attached_assets/WhatsApp Image *.jpg
