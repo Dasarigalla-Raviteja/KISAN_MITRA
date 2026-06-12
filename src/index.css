@@ -16,14 +16,14 @@
 
 /* Prevent overscroll bounce for better native feel */
 html {
-  overscroll-behavior: none;
+  overscroll-behavior: auto;
   -webkit-overflow-scrolling: touch;
 }
 
 body {
-  overscroll-behavior: none;
-  -webkit-user-select: none;
-  user-select: none;
+  overscroll-behavior: auto;
+  -webkit-user-select: auto;
+  user-select: auto;
 }
 
 /* Custom Floating Animation for FAB */

@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 
 import os
+import site
 import sys
 
-# Ensure site-packages are on sys.path for this Windows user/Python 3.13 setup
-USER_SITE_PACKAGES = os.path.expanduser(
-    r"~\\AppData\\Roaming\\Python\\Python313\\site-packages"
-)
-SYSTEM_SITE_PACKAGES = os.path.expanduser(
-    r"~\\AppData\\Local\\Programs\\Python\\Python313\\Lib\\site-packages"
-)
-for extra_path in (USER_SITE_PACKAGES, SYSTEM_SITE_PACKAGES):
-    if extra_path not in sys.path and os.path.isdir(extra_path):
+# Ensure site-packages for the currently running Python version are available.
+# This avoids importing binary wheels from a different Python version.
+python_version = f"Python{sys.version_info.major}{sys.version_info.minor}"
+candidate_paths = [
+    os.path.expanduser(fr"~\\AppData\\Roaming\\Python\\{python_version}\\site-packages"),
+    os.path.expanduser(
+        fr"~\\AppData\\Local\\Programs\\Python\\{python_version}\\Lib\\site-packages"
+    ),
+    *site.getsitepackages(),
+]
+for extra_path in candidate_paths:
+    if extra_path and extra_path not in sys.path and os.path.isdir(extra_path):
         sys.path.append(extra_path)
 
 import requests
@@ -101,12 +105,18 @@ else:
 # Hugging Face model configuration - SIMPLIFIED APPROACH
 MODEL_NAME = "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification"
 HF_TOKEN = os.environ.get('HF_TOKEN')
+DISABLE_HF_MODEL = os.environ.get('DISABLE_HF_MODEL', '').lower() in ('1', 'true', 'yes')
 
 # Simple direct model loading with fallback
 pipe = None
 use_gemini_fallback = False
 
 try:
+    if DISABLE_HF_MODEL:
+        print("[INFO] DISABLE_HF_MODEL enabled - skipping HuggingFace model initialization")
+        use_gemini_fallback = True
+        raise Exception("HF model initialization disabled by environment")
+
     # Lazy-import transformers so that failures (e.g. low RAM / Torch DLL issues)
     # don't crash the whole backend. If this import fails, we gracefully
     # fall back to Gemini-only plant diagnosis.
